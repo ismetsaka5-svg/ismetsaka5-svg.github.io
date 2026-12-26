@@ -1126,7 +1126,9 @@ const h=window.claude?.hot;h?.snapshot?.(()=>{save();return G});h?.ready?h.ready
 <div id="ekle" hidden><div><div class="ust2"><img src="simge-180.png" alt=""><div><h1>Yapımcı</h1><span>Telefonuna uygulama gibi ekle</span></div></div><div id="ekY"></div><small>Önce ekle, sonra ana ekrandaki simgeden başla. Tarayıcıda başlattığın şirket uygulamaya geçmeyebilir.</small><div class="alt2"><button id="ekB" hidden>Telefona ekle</button><button id="ekG" class="s">Şimdilik tarayıcıda oyna</button></div></div></div>
 <script>
 (()=>{const $=i=>document.getElementById(i),q=m=>matchMedia('(display-mode:'+m+')').matches,uyg=navigator.standalone||q('standalone')||q('fullscreen'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,and=/Android/.test(navigator.userAgent);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){/* oyun arkada açık kalsa da yeni sürüm gelsin: dönünce bakılır, hazırsa bir sonraki dönüşte açılır (kayıt gizlenirken yazılıyor) */
+let yeni=0;const sw=navigator.serviceWorker,eski=!!sw.controller,p=sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});sw.addEventListener('controllerchange',()=>{if(eski)yeni=1});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(yeni)location.reload();else p.then(r=>r?.update()).catch(()=>{})})}
 navigator.storage?.persist?.().catch(()=>{});
 let gec=0;try{gec=sessionStorage.getItem('ekG')||localStorage.getItem('yapimci2')&&JSON.parse(localStorage.getItem('yapimci2')).name}catch{}
 if(uyg||gec||!(ios||and))return;
